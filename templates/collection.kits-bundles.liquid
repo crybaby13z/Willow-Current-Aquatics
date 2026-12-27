@@ -1,0 +1,90 @@
+{% block 'container', background: settings.color_palette.surface_2, padding: 'py-16' %}
+  <s-view-event class="block py-12" view-event-trigger="connect" view-event-payload="{{ collection | standard_event_data: 'view' | escape }}">
+  <div class="max-w-page mx-auto px-margin">
+  <div class="mb-8">
+    {% block 'heading', tag: 'h1', variant: 'lg', class: 'mb-2' %}{{ collection.title | escape }}{% endblock %}
+    {% if collection.description != blank %}
+      <div class="richtext text-on-surface-secondary">{{ collection.description }}</div>
+    {% endif %}
+  </div>
+</div>
+
+<s-live-form class="block" partial="collection-count,collection-chips,collection-filters,collection-grid" debounce="300" data-collection-id="{{ collection.id }}" data-collection-handle="{{ collection.handle | escape }}" data-updated-message="{{ 'accessibility.results_updated' | t }}" data-error-message="{{ 'accessibility.update_error' | t }}">
+  <form action="{{ collection.url }}" method="get" role="search" aria-label="{{ 'collections.filter' | t }}">
+    {% capture collection_filter_trigger %}
+      {% block 'button', commandfor: 'collection-filter-drawer', command: 'show-modal', variant: 'button-outline', class: 'rounded-button' %}{{ 'collections.filter' | t }}{% endblock %}
+    {% endcapture %}
+    {% capture collection_toolbar_submit %}
+      {% block 'button', type: 'submit', class: 'rounded-button' %}{{ 'collections.show_results' | t }}{% endblock %}
+    {% endcapture %}
+
+    {% capture collection_filter_close_button %}
+      {%- capture close_attrs -%}aria-label="{{ 'general.close' | t }}"{%- endcapture -%}
+      {% block 'button', commandfor: 'collection-filter-drawer', command: 'close', variant: 'button-ghost', class: 'size-touch-target rounded-full p-0', autofocus: true, attributes: close_attrs %}<span class="inline-flex items-center justify-center size-5" aria-hidden="true">{{- 'icon-x.svg' | inline_asset_content -}}</span>{% endblock %}
+    {% endcapture %}
+    {% capture collection_results_button %}
+      {% block 'button', commandfor: 'collection-filter-drawer', command: 'close', variant: 'button-primary', class: 'w-full rounded-button' %}{{ 'collections.show_results' | t }}{% endblock %}
+    {% endcapture %}
+    {% capture collection_drawer_submit %}
+      {% block 'button', type: 'submit', class: 'w-full rounded-button' %}{{ 'collections.show_results' | t }}{% endblock %}
+    {% endcapture %}
+    {% render 'filters', page_type: 'collection', resource: collection, drawer_id: 'collection-filter-drawer', filter_trigger: collection_filter_trigger, toolbar_submit: collection_toolbar_submit, close_button: collection_filter_close_button, show_results_button: collection_results_button, drawer_submit: collection_drawer_submit %}
+
+    {% partial 'collection-grid' %}
+{% paginate collection.products by 20 %}
+  {% if collection.products.size > 0 %}
+    <h2 class="sr-only">{{ 'collections.products_heading' | t }}</h2>
+    {%- comment -%} Account for the 1240px page cap, 24/32px gutters, and 16/32px column gaps; mirror in snippets/lcp-preload.liquid. {%- endcomment -%}
+    {%- assign product_sizes = '(min-width: 1240px) 270px, (min-width: 1024px) calc((100vw - 160px) / 4), (min-width: 768px) calc((100vw - 128px) / 3), calc((100vw - 64px) / 2)' -%}
+    <div class="w-full max-w-page mx-auto px-margin -mt-2 pt-2 contain-paint">
+      <ul id="product-grid" role="list" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-10 md:gap-x-8 md:gap-y-12 mb-8 stagger-fade-in">
+        {% for product in collection.products %}
+          <li>
+            {%- comment -%} The four-slot eager threshold matches one large-screen row; only slot one competes at high priority for LCP, while the remaining eager row stays low priority. {%- endcomment -%}
+            {%- if forloop.index <= 4 -%}{%- assign lazy_load = false -%}{%- else -%}{%- assign lazy_load = true -%}{%- endif -%}
+            {%- if forloop.first -%}{%- assign fetch_priority = 'high' -%}{%- elsif forloop.index <= 4 -%}{%- assign fetch_priority = 'low' -%}{%- else -%}{%- assign fetch_priority = 'auto' -%}{%- endif -%}
+            <s-view-event class="block" view-event-trigger="intersect" view-event-payload="{{ product | standard_event_data: 'view', context: 'collection' | escape }}">
+              {%- liquid
+                assign card_variant = product.selected_or_first_available_variant
+                if lazy_load
+                  assign card_loading = 'lazy'
+                else
+                  assign card_loading = 'eager'
+                endif
+                assign card_image_attributes = 'loading="' | append: card_loading | append: '" fetchpriority="' | append: fetch_priority | append: '"'
+              -%}
+              {% block 'card', block.name: 't:blocks.product_card', url: product.url, aria_label: product.title, border_radius: 'rounded-card' %}
+                <a href="{{ product.url | escape }}" class="relative block overflow-hidden rounded-arch bg-surface-raised motion-safe:transition-transform motion-safe:duration-350 group-hover/card:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" aria-label="{{ product.title | escape }}">
+                  {% block 'image', fallback_image: product.featured_image, aspect_ratio: 'aspect-4/5', sizes: product_sizes, attributes: card_image_attributes, alt: product.title, seed: forloop.index %}{% endblock %}
+                  {%- render 'product-flag', variant: card_variant -%}
+                </a>
+                <div class="flex flex-col gap-1.5">
+                  {% block 'heading', variant: 'sm', tag: 'h3', class: 'max-xl:text-heading-sm line-clamp-3' %}{{ product.title | escape }}{% endblock %}
+                  {%- comment -%} Text alignment inherits from the shell; the price and stock row needs its own logical justification. {%- endcomment -%}
+                  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 group-[.text-center]/card:justify-center group-[.text-end]/card:justify-end">
+                    {% block 'price', price: card_variant.price, compare_at_price: card_variant.compare_at_price, price_min: product.price_min, price_max: product.price_max, class: 'text-[1.0625rem] font-medium leading-6' %}{% endblock %}
+                    {%- render 'stock-pill', product: product -%}
+                  </div>
+                </div>
+              {% endblock %}
+            </s-view-event>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+    <div class="max-w-page mx-auto px-margin">
+      {% block 'pagination', paginate: paginate %}{% endblock %}
+    </div>
+  {% else %}
+    {% block 'text', variant: 'md', class: 'text-on-surface-secondary py-12 text-center max-w-page mx-auto px-margin' %}{{ 'collections.no_products' | t }}{% endblock %}
+  {% endif %}
+{% endpaginate %}
+    {% endpartial %}
+  </form>
+</s-live-form>
+</s-view-event>
+
+<script type="application/ld+json">
+  {{ collection | structured_data }}
+</script>
+{% endblock %}

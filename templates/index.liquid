@@ -1,0 +1,398 @@
+{%- comment -%} Visually-hidden page heading keeps the homepage's h1 contract while its regions provide the visible composition. {%- endcomment -%}
+<h1 class="sr-only">{{ shop.name }}</h1>
+
+{%- liquid
+  assign fallback_url = routes.all_products_collection_url
+  assign food_url = collections['fish-food'].url | default: fallback_url
+  assign water_url = collections['water-care'].url | default: fallback_url
+  assign health_url = collections['fish-health'].url | default: fallback_url
+  assign filters_url = collections['filters-filter-media'].url | default: fallback_url
+  assign heating_url = collections['temperature-monitoring-control'].url | default: fallback_url
+  assign gear_url = collections['accessories'].url | default: fallback_url
+  assign cichlid_url = collections['cichlid'].url | default: fallback_url
+  assign discus_url = collections['discus'].url | default: fallback_url
+  assign guppy_url = collections['guppies-livebearers'].url | default: fallback_url
+  assign betta_url = collections['betta'].url | default: fallback_url
+  assign goldfish_url = collections['goldfish'].url | default: fallback_url
+  assign koi_url = collections['koi-pond-fish'].url | default: fallback_url
+  assign arrow_icon = 'icon-arrow-right.svg' | inline_asset_content
+-%}
+
+{%- comment -%} Hero (WCA design system): Blackwater band, caustics, headline with one lilypad phrase, mono spec strip and an arch-framed photo. Swap the arch photo for your own tank shot. {%- endcomment -%}
+{% block 'container', class: 'relative isolate overflow-hidden bg-surface-deep', attributes: 'aria-labelledby="home-hero-heading"' %}
+  <div aria-hidden="true" class="pointer-events-none absolute inset-0 opacity-16 [&_svg]:h-full [&_svg]:w-full">{{ 'pattern-caustics.svg' | inline_asset_content }}</div>
+  <div class="relative mx-auto grid w-full max-w-page items-center gap-10 px-margin py-18 text-on-deep lg:grid-cols-12 lg:gap-14 lg:py-24">
+    <div class="flex flex-col items-start gap-6 lg:col-span-7">
+      {% block 'overline', variant: 'rule', class: 'text-lilypad' %}{{ 'home.hero.eyebrow' | t }}{% endblock %}
+      {% block 'heading', tag: 'h2', variant: '2xl', class: 'max-w-3xl text-balance', attributes: 'id="home-hero-heading"' %}
+        {{- 'home.hero.title_lead' | t }} <span class="text-lilypad">{{ 'home.hero.title_accent' | t }}</span>
+      {% endblock %}
+      {% block 'text', variant: 'lg', class: 'max-w-xl text-on-deep-muted' %}
+        {{- 'home.hero.subtitle' | t -}}
+      {% endblock %}
+      <div class="flex flex-wrap gap-3 pt-2">
+        {% block 'button', variant: 'button-lilypad', class: 'rounded-button h-14 px-8 text-base', url: food_url %}{{ 'home.hero.cta_primary' | t }}{% endblock %}
+        {% block 'button', variant: 'button-on-deep-outline', class: 'rounded-button h-14 px-8 text-base', url: water_url %}{{ 'home.hero.cta_secondary' | t }}{% endblock %}
+      </div>
+      <dl class="m-0 mt-4 flex w-full flex-wrap gap-x-10 gap-y-4 border-t border-border-deep pt-6">
+        <div><dt class="font-mono text-xs font-medium uppercase tracking-eyebrow text-on-deep-muted">{{ 'home.hero.spec_1_label' | t }}</dt><dd class="m-0 font-mono text-xl">{{ 'home.hero.spec_1_value' | t }}</dd></div>
+        <div><dt class="font-mono text-xs font-medium uppercase tracking-eyebrow text-on-deep-muted">{{ 'home.hero.spec_2_label' | t }}</dt><dd class="m-0 font-mono text-xl">{{ 'home.hero.spec_2_value' | t }}</dd></div>
+        <div><dt class="font-mono text-xs font-medium uppercase tracking-eyebrow text-on-deep-muted">{{ 'home.hero.spec_3_label' | t }}</dt><dd class="m-0 font-mono text-xl">{{ 'home.hero.spec_3_value' | t }}</dd></div>
+      </dl>
+    </div>
+    <div class="mx-auto w-full max-w-sm lg:col-span-5 lg:max-w-none">
+      <div class="overflow-hidden rounded-arch">
+        {% block 'image', image: images['wc-discus.jpg'], aspect_ratio: 'aspect-4/5', sizes: '(min-width: 1024px) 40vw, 90vw', alt: '', attributes: 'loading="eager" fetchpriority="high"' %}{% endblock %}
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
+{%- comment -%} Feature row (WCA design system): three plain facts about the shop, each with a tide-tint icon tile. {%- endcomment -%}
+{% block 'container', class: 'w-full max-w-page mx-auto px-margin py-12 md:py-18' %}
+  <ul role="list" class="grid gap-4 md:grid-cols-3">
+    <li class="flex gap-4 rounded-lg border border-border bg-surface-raised p-6">
+      <span class="inline-grid size-13 shrink-0 place-items-center rounded-full bg-tide-tint text-on-tide-tint [&_svg]:size-6" aria-hidden="true">{{ 'icon-check.svg' | inline_asset_content }}</span>
+      <div class="flex flex-col gap-1">
+        {% block 'text', variant: 'md', tag: 'span', class: 'font-heading text-heading-sm' %}{{ 'home.trust.owned' | t }}{% endblock %}
+        {% block 'text', variant: 'sm', tag: 'span', class: 'text-on-surface-secondary' %}{{ 'home.trust.owned_note' | t }}{% endblock %}
+      </div>
+    </li>
+    <li class="flex gap-4 rounded-lg border border-border bg-surface-raised p-6">
+      <span class="inline-grid size-13 shrink-0 place-items-center rounded-full bg-tide-tint text-on-tide-tint [&_svg]:size-6" aria-hidden="true">{{ 'icon-fish.svg' | inline_asset_content }}</span>
+      <div class="flex flex-col gap-1">
+        {% block 'text', variant: 'md', tag: 'span', class: 'font-heading text-heading-sm' %}{{ 'home.trust.freshwater' | t }}{% endblock %}
+        {% block 'text', variant: 'sm', tag: 'span', class: 'text-on-surface-secondary' %}{{ 'home.trust.freshwater_note' | t }}{% endblock %}
+      </div>
+    </li>
+    <li class="flex gap-4 rounded-lg border border-border bg-surface-raised p-6">
+      <span class="inline-grid size-13 shrink-0 place-items-center rounded-full bg-tide-tint text-on-tide-tint [&_svg]:size-6" aria-hidden="true">{{ 'icon-truck.svg' | inline_asset_content }}</span>
+      <div class="flex flex-col gap-1">
+        {% block 'text', variant: 'md', tag: 'span', class: 'font-heading text-heading-sm' %}{{ 'home.trust.dispatched' | t }}{% endblock %}
+        {% block 'text', variant: 'sm', tag: 'span', class: 'text-on-surface-secondary' %}{{ 'home.trust.dispatched_note' | t }}{% endblock %}
+      </div>
+    </li>
+  </ul>
+{% endblock %}
+
+{%- comment -%} Start here: two beginner food picks, one per audience. Swap either product with its picker. {%- endcomment -%}
+{% block 'container', class: 'w-full bg-surface-secondary scroll-mt-24', attributes: 'id="home-start" aria-labelledby="home-start-heading"' %}
+  <div class="w-full max-w-page mx-auto px-margin py-18 md:py-28 flex flex-col gap-10">
+    <div class="flex flex-col items-start gap-4 max-w-[45rem]">
+      {% block 'overline', variant: 'rule', class: 'text-accent' %}{{ 'home.start.eyebrow' | t }}{% endblock %}
+      {% block 'heading', tag: 'h2', variant: 'lg', class: 'text-balance', attributes: 'id="home-start-heading"' %}{{ 'home.start.heading' | t }}{% endblock %}
+      {% block 'text', variant: 'lg', class: 'text-on-surface-secondary' %}{{ 'home.start.body' | t }}{% endblock %}
+    </div>
+    <ul role="list" class="grid gap-4 lg:grid-cols-2">
+      <li>
+        {% block 'product-pick', product: all_products['tetra-tetramin-flakes'] %}
+          {% block 'text', variant: 'sm', tag: 'p', class: 'font-mono text-xs font-medium uppercase tracking-eyebrow text-accent' %}{{ 'home.start.community_label' | t }}{% endblock %}
+          {% block 'text', variant: 'sm', tag: 'p', class: 'text-on-surface-secondary' %}{{ 'home.start.community_note' | t }}{% endblock %}
+        {% endblock %}
+      </li>
+      <li>
+        {% block 'product-pick', product: all_products['sera-cichlid-sticks'] %}
+          {% block 'text', variant: 'sm', tag: 'p', class: 'font-mono text-xs font-medium uppercase tracking-eyebrow text-accent' %}{{ 'home.start.cichlid_label' | t }}{% endblock %}
+          {% block 'text', variant: 'sm', tag: 'p', class: 'text-on-surface-secondary' %}{{ 'home.start.cichlid_note' | t }}{% endblock %}
+        {% endblock %}
+      </li>
+    </ul>
+  </div>
+{% endblock %}
+
+{%- comment -%} Category grid: everything beyond food, as bordered tiles with Tide-tint icon circles. {%- endcomment -%}
+{% block 'container', class: 'w-full bg-surface-raised', attributes: 'aria-labelledby="home-categories-heading"' %}
+  <div class="w-full max-w-page mx-auto px-margin py-18 md:py-28 flex flex-col gap-12">
+    <div class="flex flex-col items-start gap-4 max-w-[45rem]">
+      {% block 'overline', variant: 'rule', class: 'text-accent' %}{{ 'home.categories.eyebrow' | t }}{% endblock %}
+      {% block 'heading', tag: 'h2', variant: 'lg', class: 'text-balance', attributes: 'id="home-categories-heading"' %}{{ 'home.categories.heading' | t }}{% endblock %}
+      {% block 'text', variant: 'lg', class: 'text-on-surface-secondary' %}{{ 'home.categories.body' | t }}{% endblock %}
+    </div>
+
+    <ul role="list" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <li>
+        {% block 'link', class: 'group flex! w-full h-full items-start! rounded-lg! border border-border bg-surface p-6 no-underline! hover:border-accent hover:text-accent! motion-safe:transition-colors', url: 'shopify://collections/fish-food' %}
+          <span class="flex flex-col gap-4">
+            <span class="inline-grid size-13 place-items-center rounded-full bg-tide-tint text-on-tide-tint [&_svg]:size-6" aria-hidden="true">{{ 'icon-fish.svg' | inline_asset_content }}</span>
+            {% block 'heading', tag: 'span', variant: 'sm' %}{{ 'home.categories.food' | t }}{% endblock %}
+            {% block 'text', tag: 'span', variant: 'sm', class: 'text-on-surface-secondary' %}{{ 'home.categories.food_note' | t }}{% endblock %}
+          </span>
+        {% endblock %}
+      </li>
+      <li>
+        {% block 'link', class: 'group flex! w-full h-full items-start! rounded-lg! border border-border bg-surface p-6 no-underline! hover:border-accent hover:text-accent! motion-safe:transition-colors', url: 'shopify://collections/water-care' %}
+          <span class="flex flex-col gap-4">
+            <span class="inline-grid size-13 place-items-center rounded-full bg-tide-tint text-on-tide-tint [&_svg]:size-6" aria-hidden="true">{{ 'icon-droplet.svg' | inline_asset_content }}</span>
+            {% block 'heading', tag: 'span', variant: 'sm' %}{{ 'home.categories.water' | t }}{% endblock %}
+            {% block 'text', tag: 'span', variant: 'sm', class: 'text-on-surface-secondary' %}{{ 'home.categories.water_note' | t }}{% endblock %}
+          </span>
+        {% endblock %}
+      </li>
+      <li>
+        {% block 'link', class: 'group flex! w-full h-full items-start! rounded-lg! border border-border bg-surface p-6 no-underline! hover:border-accent hover:text-accent! motion-safe:transition-colors', url: 'shopify://collections/fish-health' %}
+          <span class="flex flex-col gap-4">
+            <span class="inline-grid size-13 place-items-center rounded-full bg-tide-tint text-on-tide-tint [&_svg]:size-6" aria-hidden="true">{{ 'icon-heart.svg' | inline_asset_content }}</span>
+            {% block 'heading', tag: 'span', variant: 'sm' %}{{ 'home.categories.health' | t }}{% endblock %}
+            {% block 'text', tag: 'span', variant: 'sm', class: 'text-on-surface-secondary' %}{{ 'home.categories.health_note' | t }}{% endblock %}
+          </span>
+        {% endblock %}
+      </li>
+      <li>
+        {% block 'link', class: 'group flex! w-full h-full items-start! rounded-lg! border border-border bg-surface p-6 no-underline! hover:border-accent hover:text-accent! motion-safe:transition-colors', url: 'shopify://collections/filters-filter-media' %}
+          <span class="flex flex-col gap-4">
+            <span class="inline-grid size-13 place-items-center rounded-full bg-tide-tint text-on-tide-tint [&_svg]:size-6" aria-hidden="true">{{ 'icon-filter.svg' | inline_asset_content }}</span>
+            {% block 'heading', tag: 'span', variant: 'sm' %}{{ 'home.categories.filters' | t }}{% endblock %}
+            {% block 'text', tag: 'span', variant: 'sm', class: 'text-on-surface-secondary' %}{{ 'home.categories.filters_note' | t }}{% endblock %}
+          </span>
+        {% endblock %}
+      </li>
+      <li>
+        {% block 'link', class: 'group flex! w-full h-full items-start! rounded-lg! border border-border bg-surface p-6 no-underline! hover:border-accent hover:text-accent! motion-safe:transition-colors', url: 'shopify://collections/temperature-monitoring-control' %}
+          <span class="flex flex-col gap-4">
+            <span class="inline-grid size-13 place-items-center rounded-full bg-tide-tint text-on-tide-tint [&_svg]:size-6" aria-hidden="true">{{ 'icon-thermometer.svg' | inline_asset_content }}</span>
+            {% block 'heading', tag: 'span', variant: 'sm' %}{{ 'home.categories.heating' | t }}{% endblock %}
+            {% block 'text', tag: 'span', variant: 'sm', class: 'text-on-surface-secondary' %}{{ 'home.categories.heating_note' | t }}{% endblock %}
+          </span>
+        {% endblock %}
+      </li>
+      <li>
+        {% block 'link', class: 'group flex! w-full h-full items-start! rounded-lg! border border-border bg-surface p-6 no-underline! hover:border-accent hover:text-accent! motion-safe:transition-colors', url: 'shopify://collections/accessories' %}
+          <span class="flex flex-col gap-4">
+            <span class="inline-grid size-13 place-items-center rounded-full bg-tide-tint text-on-tide-tint [&_svg]:size-6" aria-hidden="true">{{ 'icon-leaf.svg' | inline_asset_content }}</span>
+            {% block 'heading', tag: 'span', variant: 'sm' %}{{ 'home.categories.gear' | t }}{% endblock %}
+            {% block 'text', tag: 'span', variant: 'sm', class: 'text-on-surface-secondary' %}{{ 'home.categories.gear_note' | t }}{% endblock %}
+          </span>
+        {% endblock %}
+      </li>
+    </ul>
+  </div>
+{% endblock %}
+
+{%- comment -%} Field-guide index: species rows lead buyers to the right food by what they keep. {%- endcomment -%}
+{% block 'container', class: 'w-full max-w-page mx-auto px-margin py-18 md:py-28', attributes: 'aria-labelledby="home-species-heading"' %}
+  <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+    <div class="flex flex-col items-start gap-4 lg:col-span-5 lg:sticky lg:top-24 lg:self-start">
+      {% block 'overline', variant: 'rule', class: 'text-accent' %}{{ 'home.species.eyebrow' | t }}{% endblock %}
+      {% block 'heading', tag: 'h2', variant: 'lg', class: 'text-balance', attributes: 'id="home-species-heading"' %}
+        {{- 'home.species.heading' | t -}}
+      {% endblock %}
+      {% block 'text', variant: 'lg', class: 'max-w-md text-on-surface-secondary' %}
+        {{- 'home.species.body' | t -}}
+      {% endblock %}
+      <div class="mt-4 hidden overflow-hidden rounded-card lg:block">
+        {% block 'image', aspect_ratio: 'aspect-auto', sizes: '(min-width: 1280px) 480px, 40vw', alt: '', attributes: 'loading="lazy"', image: images['AdobeStock_445584836_217a4d26-ae4a-4346-96ab-1cd4b8bb31d7.jpg'] %}{% endblock %}
+      </div>
+    </div>
+
+    <ul role="list" class="lg:col-span-7 border-t border-border">
+      <li class="border-b border-border">
+        {% block 'link', class: 'group w-full justify-between gap-6 py-7 no-underline! hover:text-accent!', url: 'shopify://collections/cichlid' %}
+          <span class="flex flex-col gap-1">
+            {% block 'heading', tag: 'span', variant: 'sm' %}{{ 'home.species.cichlids' | t }}{% endblock %}
+            {% block 'text', tag: 'span', variant: 'sm', class: 'text-on-surface-secondary' %}{{ 'home.species.cichlids_note' | t }}{% endblock %}
+          </span>
+          <span class="inline-flex size-6 shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 [&_svg]:size-full" aria-hidden="true">{{ arrow_icon }}</span>
+        {% endblock %}
+      </li>
+      <li class="border-b border-border">
+        {% block 'link', class: 'group w-full justify-between gap-6 py-7 no-underline! hover:text-accent!', url: 'shopify://collections/discus' %}
+          <span class="flex flex-col gap-1">
+            {% block 'heading', tag: 'span', variant: 'sm' %}{{ 'home.species.discus' | t }}{% endblock %}
+            {% block 'text', tag: 'span', variant: 'sm', class: 'text-on-surface-secondary' %}{{ 'home.species.discus_note' | t }}{% endblock %}
+          </span>
+          <span class="inline-flex size-6 shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 [&_svg]:size-full" aria-hidden="true">{{ arrow_icon }}</span>
+        {% endblock %}
+      </li>
+      <li class="border-b border-border">
+        {% block 'link', class: 'group w-full justify-between gap-6 py-7 no-underline! hover:text-accent!', url: 'shopify://collections/guppies-livebearers' %}
+          <span class="flex flex-col gap-1">
+            {% block 'heading', tag: 'span', variant: 'sm' %}{{ 'home.species.livebearers' | t }}{% endblock %}
+            {% block 'text', tag: 'span', variant: 'sm', class: 'text-on-surface-secondary' %}{{ 'home.species.livebearers_note' | t }}{% endblock %}
+          </span>
+          <span class="inline-flex size-6 shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 [&_svg]:size-full" aria-hidden="true">{{ arrow_icon }}</span>
+        {% endblock %}
+      </li>
+      <li class="border-b border-border">
+        {% block 'link', class: 'group w-full justify-between gap-6 py-7 no-underline! hover:text-accent!', url: 'shopify://collections/betta' %}
+          <span class="flex flex-col gap-1">
+            {% block 'heading', tag: 'span', variant: 'sm' %}{{ 'home.species.betta' | t }}{% endblock %}
+            {% block 'text', tag: 'span', variant: 'sm', class: 'text-on-surface-secondary' %}{{ 'home.species.betta_note' | t }}{% endblock %}
+          </span>
+          <span class="inline-flex size-6 shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 [&_svg]:size-full" aria-hidden="true">{{ arrow_icon }}</span>
+        {% endblock %}
+      </li>
+      <li class="border-b border-border">
+        {% block 'link', class: 'group w-full justify-between gap-6 py-7 no-underline! hover:text-accent!', url: 'shopify://collections/goldfish' %}
+          <span class="flex flex-col gap-1">
+            {% block 'heading', tag: 'span', variant: 'sm' %}{{ 'home.species.goldfish' | t }}{% endblock %}
+            {% block 'text', tag: 'span', variant: 'sm', class: 'text-on-surface-secondary' %}{{ 'home.species.goldfish_note' | t }}{% endblock %}
+          </span>
+          <span class="inline-flex size-6 shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 [&_svg]:size-full" aria-hidden="true">{{ arrow_icon }}</span>
+        {% endblock %}
+      </li>
+      <li class="border-b border-border">
+        {% block 'link', class: 'group w-full justify-between gap-6 py-7 no-underline! hover:text-accent!', url: 'shopify://collections/koi-pond-fish' %}
+          <span class="flex flex-col gap-1">
+            {% block 'heading', tag: 'span', variant: 'sm' %}{{ 'home.species.koi' | t }}{% endblock %}
+            {% block 'text', tag: 'span', variant: 'sm', class: 'text-on-surface-secondary' %}{{ 'home.species.koi_note' | t }}{% endblock %}
+          </span>
+          <span class="inline-flex size-6 shrink-0 motion-safe:transition-transform motion-safe:duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1 [&_svg]:size-full" aria-hidden="true">{{ arrow_icon }}</span>
+        {% endblock %}
+      </li>
+    </ul>
+  </div>
+{% endblock %}
+
+{%- comment -%} Pantry staples: renders only once the Fish food collection has products visible on the Online Store, so a new shop never shows placeholder cards. Swap the collection by changing the handle below. {%- endcomment -%}
+{%- liquid
+  assign featured_collection = collections['fish-food']
+  assign featured_product_count = featured_collection.all_products_count | at_most: 8
+  assign featured_show_view_all = true
+  assign featured_eager_count = featured_product_count | at_most: 4
+  assign has_featured = false
+  if featured_collection != blank and featured_collection.all_products_count > 0
+    assign has_featured = true
+  endif
+  assign featured_class = 'bg-surface pb-18 md:pb-28'
+  unless has_featured
+    assign featured_class = featured_class | append: ' hidden'
+  endunless
+  assign featured_url = featured_collection.url | default: routes.all_products_collection_url
+  assign featured_product_sizes = '(min-width: 1240px) 270px, (min-width: 1024px) calc((100vw - 160px) / 4), (min-width: 768px) calc((100vw - 128px) / 3), calc((100vw - 64px) / 2)'
+-%}
+
+{%- comment -%} This bespoke shell owns its section/background/padding; do not double-wrap it in container. {%- endcomment -%}
+{% block 'featured-collection', class: featured_class %}
+  <div class="flex items-end justify-between gap-4 mb-10 max-w-page mx-auto px-margin">
+    <div class="flex min-w-0 flex-col items-start gap-4">
+      {% block 'overline', variant: 'rule', class: 'text-accent' %}{{ 'home.featured.eyebrow' | t }}{% endblock %}
+      {% block 'heading', tag: 'h2', variant: 'lg' %}{{ 'home.featured.heading' | t }}{% endblock %}
+      {% block 'text', variant: 'lg', class: 'text-on-surface-secondary' %}{{ 'home.featured.body' | t }}{% endblock %}
+    </div>
+    {%- if featured_show_view_all and featured_url != blank -%}
+      {% block 'link', url: featured_url, class: 'shrink-0' %}{{ 'collections.view_all' | t }}{% endblock %}
+    {%- endif -%}
+  </div>
+
+  <div class="w-full max-w-page mx-auto px-margin -mt-2 pt-2 contain-paint">
+    {%- if has_featured -%}
+      <ul role="list" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-10 md:gap-x-8 md:gap-y-12 stagger-fade-in">
+        {% for product in featured_collection.products limit: featured_product_count %}
+          <li>
+            {%- if forloop.index <= featured_eager_count -%}{%- assign lazy_load = false -%}{%- assign fetch_priority = 'low' -%}{%- else -%}{%- assign lazy_load = true -%}{%- assign fetch_priority = 'auto' -%}{%- endif -%}
+            <s-view-event class="block" view-event-trigger="intersect" view-event-payload="{{ product | standard_event_data: 'view', context: 'collection' | escape }}">
+              {%- liquid
+                assign card_variant = product.selected_or_first_available_variant
+                if lazy_load
+                  assign card_loading = 'lazy'
+                else
+                  assign card_loading = 'eager'
+                endif
+                assign card_image_attributes = 'loading="' | append: card_loading | append: '" fetchpriority="' | append: fetch_priority | append: '"'
+              -%}
+              {% block 'card', block.name: 't:blocks.product_card', url: product.url, aria_label: product.title, border_radius: 'rounded-card', alignment: 'text-start' %}
+                <a href="{{ product.url | escape }}" class="relative block overflow-hidden rounded-arch bg-surface-raised motion-safe:transition-transform motion-safe:duration-350 group-hover/card:-translate-y-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent" aria-label="{{ product.title | escape }}">
+                  {% block 'image', fallback_image: product.featured_image, aspect_ratio: 'aspect-4/5', sizes: featured_product_sizes, attributes: card_image_attributes, alt: product.title, seed: forloop.index %}{% endblock %}
+                  {%- render 'product-flag', variant: card_variant -%}
+                </a>
+                <div class="flex flex-col gap-1.5">
+                  {% block 'heading', variant: 'sm', tag: 'h3', class: 'max-xl:text-heading-sm line-clamp-3' %}{{ product.title | escape }}{% endblock %}
+                  <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 group-[.text-center]/card:justify-center group-[.text-end]/card:justify-end">
+                    {% block 'price', price: card_variant.price, compare_at_price: card_variant.compare_at_price, price_min: product.price_min, price_max: product.price_max, class: 'text-[1.0625rem] font-medium leading-6' %}{% endblock %}
+                    {%- render 'stock-pill', product: product -%}
+                  </div>
+                </div>
+              {% endblock %}
+            </s-view-event>
+          </li>
+        {% endfor %}
+      </ul>
+    {%- endif -%}
+  </div>
+{% endblock %}
+
+{%- comment -%} Keeper's notes: a deep-green band of practical care tips. {%- endcomment -%}
+{% block 'container', class: 'w-full bg-surface-deep py-18 text-on-deep md:py-28', attributes: 'aria-labelledby="home-notes-heading"' %}
+  <div class="w-full max-w-page mx-auto px-margin flex flex-col gap-14">
+    <div class="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+      <div class="flex flex-col items-start gap-4">
+        {% block 'overline', variant: 'rule', class: 'text-lilypad' %}{{ 'home.notes.eyebrow' | t }}{% endblock %}
+        {% block 'heading', tag: 'h2', variant: 'lg', attributes: 'id="home-notes-heading"', color: settings.color_palette.surface %}
+          {{- 'home.notes.heading' | t -}}
+        {% endblock %}
+      </div>
+      {% block 'button', variant: 'button-lilypad', class: 'rounded-button self-start md:self-auto', url: 'shopify://collections/water-care' %}{{ 'home.notes.cta' | t }}{% endblock %}
+    </div>
+    <ul role="list" class="grid gap-10 md:grid-cols-3 md:gap-12">
+      <li class="flex flex-col gap-3 border-t border-border-deep pt-6">
+        {% block 'heading', tag: 'h3', variant: 'sm', class: 'text-lilypad', color: settings.color_palette.color4 %}{{ 'home.notes.tip_1_title' | t }}{% endblock %}
+        {% block 'text', class: 'max-w-sm text-on-deep-muted' %}{{ 'home.notes.tip_1_body' | t }}{% endblock %}
+      </li>
+      <li class="flex flex-col gap-3 border-t border-border-deep pt-6">
+        {% block 'heading', tag: 'h3', variant: 'sm', class: 'text-lilypad', color: settings.color_palette.color4 %}{{ 'home.notes.tip_2_title' | t }}{% endblock %}
+        {% block 'text', class: 'max-w-sm text-on-deep-muted' %}{{ 'home.notes.tip_2_body' | t }}{% endblock %}
+      </li>
+      <li class="flex flex-col gap-3 border-t border-border-deep pt-6">
+        {% block 'heading', tag: 'h3', variant: 'sm', class: 'text-lilypad', color: settings.color_palette.color4 %}{{ 'home.notes.tip_3_title' | t }}{% endblock %}
+        {% block 'text', class: 'max-w-sm text-on-deep-muted' %}{{ 'home.notes.tip_3_body' | t }}{% endblock %}
+      </li>
+    </ul>
+  </div>
+{% endblock %}
+
+{%- comment -%} Editorial pair: two freshwater planted-tank photos beside the equipment story. {%- endcomment -%}
+{% block 'container', class: 'w-full max-w-page mx-auto px-margin py-18 md:py-28', attributes: 'aria-labelledby="home-calm-heading"' %}
+  <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+    <div class="grid grid-cols-2 items-end gap-3 md:gap-4 lg:col-span-7">
+      <div class="overflow-hidden rounded-card">
+        {% block 'image', image: images['wc-planted-column.jpg'], aspect_ratio: 'aspect-[3/4]', class: 'h-full', sizes: '(min-width: 1024px) 30vw, 50vw', alt: '', attributes: 'loading="lazy"' %}{% endblock %}
+      </div>
+      <div class="overflow-hidden rounded-card">
+        {% block 'image', image: images['wc-nano-cube.jpg'], aspect_ratio: 'aspect-square', sizes: '(min-width: 1024px) 30vw, 50vw', alt: '', attributes: 'loading="lazy"' %}{% endblock %}
+      </div>
+    </div>
+    <div class="flex flex-col items-start gap-4 lg:col-span-5">
+      {% block 'overline', variant: 'rule', class: 'text-accent' %}{{ 'home.calm.eyebrow' | t }}{% endblock %}
+      {% block 'heading', tag: 'h2', variant: 'lg', class: 'text-balance', attributes: 'id="home-calm-heading"' %}
+        {{- 'home.calm.heading' | t -}}
+      {% endblock %}
+      {% block 'text', variant: 'lg', class: 'max-w-md text-on-surface-secondary' %}
+        {{- 'home.calm.body' | t -}}
+      {% endblock %}
+      {% block 'button', variant: 'button-secondary', class: 'rounded-button mt-2', url: 'shopify://collections/accessories' %}{{ 'home.calm.cta' | t }}{% endblock %}
+    </div>
+  </div>
+{% endblock %}
+
+{%- comment -%} Still Water signup: a native Shopify customer form (subscribers are saved as customers tagged "newsletter"). {%- endcomment -%}
+{% block 'container', class: 'w-full bg-surface-secondary', attributes: 'aria-labelledby="home-newsletter-heading"' %}
+  <div class="w-full max-w-page mx-auto px-margin py-18 md:py-28 grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-16">
+    <div class="flex flex-col items-start gap-4 lg:col-span-6">
+      {% block 'overline', variant: 'rule', class: 'text-accent' %}{{ 'home.newsletter.eyebrow' | t }}{% endblock %}
+      {% block 'heading', tag: 'h2', variant: 'lg', attributes: 'id="home-newsletter-heading"' %}{{ 'home.newsletter.heading' | t }}{% endblock %}
+      {% block 'text', variant: 'lg', class: 'max-w-md text-on-surface-secondary' %}{{ 'home.newsletter.body' | t }}{% endblock %}
+    </div>
+    <div class="lg:col-span-6">
+      {%- form 'customer', id: 'home-newsletter-form', class: 'flex flex-col gap-3 sm:flex-row' -%}
+        <input type="hidden" name="contact[tags]" value="newsletter">
+        <label for="home-newsletter-email" class="sr-only">{{ 'home.newsletter.email_label' | t }}</label>
+        <input
+          id="home-newsletter-email"
+          type="email"
+          name="contact[email]"
+          required
+          autocomplete="email"
+          placeholder="{{ 'home.newsletter.email_placeholder' | t | escape }}"
+          class="w-full min-w-0 flex-1"
+          {%- if form.errors %} aria-invalid="true" aria-describedby="home-newsletter-status"{% elsif form.posted_successfully? %} aria-describedby="home-newsletter-status"{% endif %}
+        >
+        {% block 'button', type: 'submit', variant: 'button-primary', class: 'rounded-button' %}{{ 'home.newsletter.submit' | t }}{% endblock %}
+      {%- endform -%}
+      {%- if form.posted_successfully? -%}
+        <p id="home-newsletter-status" role="status" class="mt-3 text-sm">{{ 'home.newsletter.success' | t }}</p>
+      {%- elsif form.errors -%}
+        <p id="home-newsletter-status" role="alert" class="mt-3 text-sm">{{ 'home.newsletter.error' | t }}</p>
+      {%- endif -%}
+    </div>
+  </div>
+{% endblock %}
